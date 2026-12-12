@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+tmp/
+Telefon_Fiyat_Projesi_Teslim.zip
+.env
+.env.*
+!.env.example
+*.pem
+*.key

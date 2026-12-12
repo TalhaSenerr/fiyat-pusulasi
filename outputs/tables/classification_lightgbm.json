@@ -1,0 +1,39 @@
+{
+  "Düşük": {
+    "precision": 0.9705882352941176,
+    "recall": 0.99,
+    "f1-score": 0.9801980198019802,
+    "support": 100.0
+  },
+  "Orta": {
+    "precision": 0.9393939393939394,
+    "recall": 0.93,
+    "f1-score": 0.9346733668341709,
+    "support": 100.0
+  },
+  "Yüksek": {
+    "precision": 0.92,
+    "recall": 0.92,
+    "f1-score": 0.92,
+    "support": 100.0
+  },
+  "Çok yüksek": {
+    "precision": 0.9696969696969697,
+    "recall": 0.96,
+    "f1-score": 0.964824120603015,
+    "support": 100.0
+  },
+  "accuracy": 0.95,
+  "macro avg": {
+    "precision": 0.9499197860962567,
+    "recall": 0.95,
+    "f1-score": 0.9499238768097915,
+    "support": 400.0
+  },
+  "weighted avg": {
+    "precision": 0.9499197860962567,
+    "recall": 0.95,
+    "f1-score": 0.9499238768097915,
+    "support": 400.0
+  }
+}

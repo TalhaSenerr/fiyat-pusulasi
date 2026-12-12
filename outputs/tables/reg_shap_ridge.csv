@@ -1,0 +1,14 @@
+feature,mean_abs_shap
+latitude,0.5500957669577137
+median_income,0.5406184347920917
+longitude,0.5211323299381637
+ocean_proximity_INLAND,0.18268955032198922
+bedrooms_per_room,0.18127796849995043
+people_per_household,0.1345204535640143
+rooms_per_household,0.10230890934943743
+housing_median_age,0.05894731688200663
+households,0.03026746509761293
+ocean_proximity_NEAR OCEAN,0.01890660295233453
+ocean_proximity_NEAR BAY,0.015641814192659198
+ocean_proximity_<1H OCEAN,0.010791576646763779
+ocean_proximity_ISLAND,0.0

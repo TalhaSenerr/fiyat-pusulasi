@@ -1,0 +1,240 @@
+{
+  "generated_at_utc": "2026-12-12T14:20:14.000999+00:00",
+  "data": {
+    "rows_labelled": 2000,
+    "rows_unlabelled": 1000,
+    "features": 20,
+    "class_counts": {
+      "0": 500,
+      "1": 500,
+      "2": 500,
+      "3": 500
+    },
+    "missing_cells_raw": 0,
+    "duplicates": 0,
+    "invalid_zero_counts": {
+      "px_height": 2,
+      "sc_w": 180
+    },
+    "train_rows": 1600,
+    "holdout_rows": 400,
+    "train_class_counts": {
+      "0": 400,
+      "1": 400,
+      "2": 400,
+      "3": 400
+    },
+    "holdout_class_counts": {
+      "0": 100,
+      "1": 100,
+      "2": 100,
+      "3": 100
+    },
+    "random_state": 42,
+    "source": "https://www.kaggle.com/datasets/iabhishekofficial/mobile-price-classification"
+  },
+  "models": [
+    {
+      "model": "logistic",
+      "name": "Lojistik Regresyon",
+      "cv_f1_mean": 0.9586802056590578,
+      "cv_f1_std": 0.006429558933664347,
+      "best_params": {
+        "model__C": 10.0
+      },
+      "fit_seconds": 0.7322544999187812,
+      "accuracy": 0.97,
+      "precision_macro": 0.9701940776310524,
+      "recall_macro": 0.97,
+      "f1_macro": 0.970048504850485,
+      "roc_auc_ovr_macro": 0.9990916666666667,
+      "pr_auc_ovr_macro": 0.9973332282559644,
+      "average_precision_macro": 0.9973463269554355,
+      "log_loss": 0.09174957068602713
+    },
+    {
+      "model": "lightgbm",
+      "name": "LightGBM",
+      "cv_f1_mean": 0.9043510596356399,
+      "cv_f1_std": 0.011562158940741852,
+      "best_params": {
+        "model__num_leaves": 7
+      },
+      "fit_seconds": 5.884953000000678,
+      "accuracy": 0.95,
+      "precision_macro": 0.9499197860962567,
+      "recall_macro": 0.95,
+      "f1_macro": 0.9499238768097915,
+      "roc_auc_ovr_macro": 0.9952749999999999,
+      "pr_auc_ovr_macro": 0.9863268974714867,
+      "average_precision_macro": 0.9863961163332959,
+      "log_loss": 0.1584984070275553
+    },
+    {
+      "model": "mlp",
+      "name": "Yapay Sinir Ağı (MLP)",
+      "cv_f1_mean": 0.9536500059359208,
+      "cv_f1_std": 0.00914033461549918,
+      "best_params": {
+        "model__alpha": 1.0
+      },
+      "fit_seconds": 14.966499800095335,
+      "accuracy": 0.955,
+      "precision_macro": 0.9551509200993737,
+      "recall_macro": 0.9550000000000001,
+      "f1_macro": 0.9548654501926496,
+      "roc_auc_ovr_macro": 0.9983083333333332,
+      "pr_auc_ovr_macro": 0.9950720342730606,
+      "average_precision_macro": 0.9950960784726502,
+      "log_loss": 0.10355821593112141
+    }
+  ],
+  "selected_by_train_cv": "logistic",
+  "explanations": {
+    "logistic": {
+      "top_features": [
+        "ram",
+        "battery_power",
+        "px_width",
+        "px_height",
+        "mobile_wt"
+      ],
+      "additivity_max_error": 2.842170943040401e-14,
+      "n_explained": 400,
+      "output_space": "raw_class_score",
+      "background": "200 training rows / linear"
+    },
+    "lightgbm": {
+      "top_features": [
+        "ram",
+        "battery_power",
+        "px_width",
+        "px_height",
+        "mobile_wt"
+      ],
+      "additivity_max_error": 1.6764367671839864e-14,
+      "n_explained": 400,
+      "output_space": "raw_class_score",
+      "background": "tree_path_dependent / training leaf counts"
+    },
+    "mlp": {
+      "top_features": [
+        "ram",
+        "battery_power",
+        "px_width",
+        "px_height",
+        "mobile_wt"
+      ],
+      "additivity_max_error": 2.6645352591003757e-15,
+      "n_explained": 400,
+      "output_space": "probability",
+      "background": "100 training rows / permutation"
+    }
+  },
+  "permutation_top": {
+    "logistic": [
+      "ram",
+      "battery_power",
+      "px_width",
+      "px_height",
+      "mobile_wt"
+    ],
+    "lightgbm": [
+      "ram",
+      "battery_power",
+      "px_width",
+      "px_height",
+      "sc_h"
+    ],
+    "mlp": [
+      "ram",
+      "battery_power",
+      "px_width",
+      "px_height",
+      "mobile_wt"
+    ]
+  },
+  "preprocessing": {
+    "logistic": {
+      "train_imputation_cells": 145,
+      "train_clipped_cells": 0,
+      "numeric_medians": {
+        "battery_power": 1222.5,
+        "clock_speed": 1.5,
+        "fc": 3.0,
+        "int_memory": 31.5,
+        "m_dep": 0.5,
+        "mobile_wt": 141.0,
+        "n_cores": 5.0,
+        "pc": 10.0,
+        "px_height": 567.0,
+        "px_width": 1247.0,
+        "ram": 2134.5,
+        "sc_h": 12.0,
+        "sc_w": 5.0,
+        "talk_time": 11.0
+      },
+      "scaler_training_rows": 1600
+    },
+    "lightgbm": {
+      "train_imputation_cells": 145,
+      "train_clipped_cells": 0,
+      "numeric_medians": {
+        "battery_power": 1222.5,
+        "clock_speed": 1.5,
+        "fc": 3.0,
+        "int_memory": 31.5,
+        "m_dep": 0.5,
+        "mobile_wt": 141.0,
+        "n_cores": 5.0,
+        "pc": 10.0,
+        "px_height": 567.0,
+        "px_width": 1247.0,
+        "ram": 2134.5,
+        "sc_h": 12.0,
+        "sc_w": 5.0,
+        "talk_time": 11.0
+      },
+      "scaler_training_rows": 1600
+    },
+    "mlp": {
+      "train_imputation_cells": 145,
+      "train_clipped_cells": 0,
+      "numeric_medians": {
+        "battery_power": 1222.5,
+        "clock_speed": 1.5,
+        "fc": 3.0,
+        "int_memory": 31.5,
+        "m_dep": 0.5,
+        "mobile_wt": 141.0,
+        "n_cores": 5.0,
+        "pc": 10.0,
+        "px_height": 567.0,
+        "px_width": 1247.0,
+        "ram": 2134.5,
+        "sc_h": 12.0,
+        "sc_w": 5.0,
+        "talk_time": 11.0
+      },
+      "scaler_training_rows": 1600
+    }
+  },
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit-learn": "1.7.2",
+    "lightgbm": "4.6.0",
+    "shap": "0.49.1",
+    "matplotlib": "3.10.7",
+    "reportlab": "4.4.4"
+  },
+  "python": "3.12.13",
+  "notes": [
+    "PR-AUC: her sınıf için OvR precision-recall eğrisinin trapez alanı; macro ortalama.",
+    "Average Precision ayrıca raporlanır; trapez PR-AUC ile aynı metrik değildir.",
+    "Önem grafikleri test kümesinde post-hoc analizdir; model seçimine geri beslenmez.",
+    "SMOTE uygulanmadı: her eğitim sınıfında 400 örnek var.",
+    "İkili sütunlar 0/1 olarak kodlu; yeniden One-Hot kodlama gerekmiyor.",
+    "Verinin gerçek piyasa örneklemi veya sentetik oluşu kaynak API ile doğrulanamadı."
+  ]
+}

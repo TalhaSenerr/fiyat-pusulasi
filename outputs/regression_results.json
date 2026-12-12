@@ -1,0 +1,109 @@
+{
+  "rows": 20640,
+  "train_rows": 16512,
+  "test_rows": 4128,
+  "missing_bedrooms": 207,
+  "capped_rows": 965,
+  "models": [
+    {
+      "model": "ridge",
+      "name": "Ridge Regresyon",
+      "best_params": {
+        "model__regressor__alpha": 1.0
+      },
+      "cv_rmse": 65146.11007865819,
+      "rmse": 66981.39359376152,
+      "mae": 45624.14538689753,
+      "mape": 24.25729073846082,
+      "r2": 0.6576254312767982,
+      "adjusted_r2": 0.6565435476128698
+    },
+    {
+      "model": "forest",
+      "name": "Random Forest",
+      "best_params": {
+        "model__regressor__min_samples_leaf": 5
+      },
+      "cv_rmse": 51417.85186050072,
+      "rmse": 51044.91162618256,
+      "mae": 31949.728051164246,
+      "mape": 16.815499433191096,
+      "r2": 0.8011626105902803,
+      "adjusted_r2": 0.8005342960393989
+    },
+    {
+      "model": "mlp",
+      "name": "Yapay Sinir Ağı (MLP)",
+      "best_params": {
+        "model__regressor__alpha": 0.1
+      },
+      "cv_rmse": 53453.682635445635,
+      "rmse": 54430.11059428151,
+      "mae": 36009.183470707976,
+      "mape": 19.194041819626214,
+      "r2": 0.7739150915096158,
+      "adjusted_r2": 0.7732006763879884
+    }
+  ],
+  "selected_by_train_cv": "forest",
+  "vif_before": {
+    "longitude": 8.7,
+    "latitude": 8.8,
+    "housing_median_age": 1.3,
+    "total_rooms": 12.8,
+    "total_bedrooms": 36.3,
+    "population": 6.3,
+    "households": 35.8,
+    "median_income": 1.7
+  },
+  "vif_after": {
+    "households": 1.1,
+    "median_income": 2.0,
+    "rooms_per_household": 1.3,
+    "people_per_household": 1.0,
+    "longitude": 8.9,
+    "latitude": 9.2,
+    "housing_median_age": 1.3,
+    "bedrooms_per_room": 1.9
+  },
+  "band_mae": {
+    "En ucuz %25": 17054.672528443705,
+    "Orta-alt": 22254.9536896053,
+    "Orta-üst": 29217.7285204546,
+    "En pahalı %25": 59271.55746615339
+  },
+  "top_shap": {
+    "ridge": [
+      "latitude",
+      "median_income",
+      "longitude"
+    ],
+    "forest": [
+      "median_income",
+      "ocean_proximity_INLAND",
+      "people_per_household"
+    ],
+    "mlp": [
+      "latitude",
+      "longitude",
+      "median_income"
+    ]
+  },
+  "top_permutation": {
+    "ridge": [
+      "longitude",
+      "median_income",
+      "latitude"
+    ],
+    "forest": [
+      "median_income",
+      "people_per_household",
+      "ocean_proximity"
+    ],
+    "mlp": [
+      "latitude",
+      "longitude",
+      "median_income"
+    ]
+  }
+}
