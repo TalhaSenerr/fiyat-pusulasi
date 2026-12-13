@@ -1,4 +1,4 @@
-"""Problem 1: telefon fiyat sınıfı. Veri kontrolü, 3 model, metrikler, SHAP ve permutation."""
+"""Telefon fiyat sınıfı tahmini. Veri kontrolü, 3 model, metrikler, SHAP ve permutation."""
 
 import hashlib
 import importlib.metadata
@@ -93,19 +93,19 @@ def score_predictions(y, probabilities):
 def model_specs():
     return {
         'logistic': (
-            LogisticRegression(max_iter=3000, solver='lbfgs', random_state=SEED),
-            {'model__C': [0.1, 1.0, 10.0]},
+            LogisticRegression(max_iter=10000, solver='lbfgs', random_state=SEED),
+            {'model__C': [0.1, 1.0, 10.0, 100.0, 1000.0]},
         ),
         'lightgbm': (
             LGBMClassifier(objective='multiclass', num_class=4, n_estimators=200,
                            learning_rate=0.05, max_depth=-1, min_child_samples=20,
                            random_state=SEED, n_jobs=1, verbosity=-1,
                            deterministic=True, force_col_wise=True),
-            {'model__num_leaves': [7, 15, 31]},
+            {'model__num_leaves': [3, 7, 15, 31]},
         ),
         'mlp': (
-            MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=2000, random_state=SEED),
-            {'model__alpha': [0.001, 0.1, 1.0]},
+            MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=3000, random_state=SEED),
+            {'model__alpha': [0.001, 0.1, 1.0, 3.0, 10.0]},
         ),
     }
 

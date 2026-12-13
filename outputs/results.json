@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-12T14:20:14.000999+00:00",
+  "generated_at_utc": "2026-12-13T12:21:28.500750+00:00",
   "data": {
     "rows_labelled": 2000,
     "rows_unlabelled": 1000,
@@ -37,20 +37,20 @@
     {
       "model": "logistic",
       "name": "Lojistik Regresyon",
-      "cv_f1_mean": 0.9586802056590578,
-      "cv_f1_std": 0.006429558933664347,
+      "cv_f1_mean": 0.9650379258009869,
+      "cv_f1_std": 0.007880754727066112,
       "best_params": {
-        "model__C": 10.0
+        "model__C": 100.0
       },
-      "fit_seconds": 0.7322544999187812,
-      "accuracy": 0.97,
-      "precision_macro": 0.9701940776310524,
-      "recall_macro": 0.97,
-      "f1_macro": 0.970048504850485,
-      "roc_auc_ovr_macro": 0.9990916666666667,
-      "pr_auc_ovr_macro": 0.9973332282559644,
-      "average_precision_macro": 0.9973463269554355,
-      "log_loss": 0.09174957068602713
+      "fit_seconds": 1.1472393999574706,
+      "accuracy": 0.98,
+      "precision_macro": 0.98004800480048,
+      "recall_macro": 0.98,
+      "f1_macro": 0.9799994999874997,
+      "roc_auc_ovr_macro": 0.999125,
+      "pr_auc_ovr_macro": 0.9974395467011066,
+      "average_precision_macro": 0.9974520795280857,
+      "log_loss": 0.05533894522402361
     },
     {
       "model": "lightgbm",
@@ -60,7 +60,7 @@
       "best_params": {
         "model__num_leaves": 7
       },
-      "fit_seconds": 5.884953000000678,
+      "fit_seconds": 6.776364399935119,
       "accuracy": 0.95,
       "precision_macro": 0.9499197860962567,
       "recall_macro": 0.95,
@@ -73,23 +73,23 @@
     {
       "model": "mlp",
       "name": "Yapay Sinir Ağı (MLP)",
-      "cv_f1_mean": 0.9536500059359208,
-      "cv_f1_std": 0.00914033461549918,
+      "cv_f1_mean": 0.9661963542195817,
+      "cv_f1_std": 0.00822140289885055,
       "best_params": {
-        "model__alpha": 1.0
+        "model__alpha": 3.0
       },
-      "fit_seconds": 14.966499800095335,
-      "accuracy": 0.955,
-      "precision_macro": 0.9551509200993737,
-      "recall_macro": 0.9550000000000001,
-      "f1_macro": 0.9548654501926496,
-      "roc_auc_ovr_macro": 0.9983083333333332,
-      "pr_auc_ovr_macro": 0.9950720342730606,
-      "average_precision_macro": 0.9950960784726502,
-      "log_loss": 0.10355821593112141
+      "fit_seconds": 33.66747129999567,
+      "accuracy": 0.9775,
+      "precision_macro": 0.977768335056795,
+      "recall_macro": 0.9774999999999999,
+      "f1_macro": 0.977573317970813,
+      "roc_auc_ovr_macro": 0.999325,
+      "pr_auc_ovr_macro": 0.9980248479274616,
+      "average_precision_macro": 0.9980345028463677,
+      "log_loss": 0.13046881643801211
     }
   ],
-  "selected_by_train_cv": "logistic",
+  "selected_by_train_cv": "mlp",
   "explanations": {
     "logistic": {
       "top_features": [
@@ -99,7 +99,7 @@
         "px_height",
         "mobile_wt"
       ],
-      "additivity_max_error": 2.842170943040401e-14,
+      "additivity_max_error": 7.105427357601002e-14,
       "n_explained": 400,
       "output_space": "raw_class_score",
       "background": "200 training rows / linear"
@@ -125,7 +125,7 @@
         "px_height",
         "mobile_wt"
       ],
-      "additivity_max_error": 2.6645352591003757e-15,
+      "additivity_max_error": 2.886579864025407e-15,
       "n_explained": 400,
       "output_space": "probability",
       "background": "100 training rows / permutation"

@@ -1,4 +1,4 @@
-"""Problem 1 ön işlemesi. Hepsi Pipeline içinde, yani kurallar sadece eğitim verisinden öğreniliyor."""
+"""Ön işleme. Hepsi Pipeline içinde, yani kurallar sadece eğitim verisinden öğreniliyor."""
 
 import numpy as np
 import pandas as pd

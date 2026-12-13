@@ -32,19 +32,3 @@ Birimler veri setinin yaygın sütun açıklamalarından. Fiyat gruplarının ka
 `sc_w<=0` ve `px_height<=0` değerlerini eksik saydım (benim varsayımım).
 `fc=0` veya `pc=0` "kamera yok" olabileceği için eksik saymadım.
 CSV dosyalarını değiştirmiyorum, dönüşümlerin hepsi Pipeline içinde.
-
-## Problem 2: housing.csv
-
-Kaynak: [California Housing Prices - Kaggle](https://www.kaggle.com/datasets/camnugent/california-housing-prices). 1990 nüfus sayımına dayanır; her satır bir bölgedir. 20.640 satır.
-
-| Sütun | Anlam |
-|---|---|
-| longitude, latitude | Bölgenin boylamı ve enlemi |
-| housing_median_age | Konutların medyan yaşı |
-| total_rooms, total_bedrooms | Bölgedeki toplam oda ve yatak odası (yatak odasında 207 boş hücre) |
-| population, households | Nüfus ve hane sayısı |
-| median_income | Medyan gelir (on bin dolar birimi) |
-| ocean_proximity | Okyanusa yakınlık (5 metin kategorisi) |
-| median_house_value | Hedef: medyan konut fiyatı, dolar; 500.001'de kesilmiş |
-
-Kodda türetilen sütunlar: `rooms_per_household`, `bedrooms_per_room`, `people_per_household`.

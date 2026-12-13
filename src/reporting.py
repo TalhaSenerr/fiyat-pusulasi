@@ -18,7 +18,6 @@ from reportlab.platypus import (
 
 from .preprocessing import CLASS_NAMES
 from .project import MODEL_NAMES
-from .regression import NAMES as REG_NAMES
 
 INK = colors.HexColor('#193349')
 BLUE = colors.HexColor('#245f91')
@@ -53,10 +52,6 @@ def build_report(root, results=None):
     data = results['data']
     model_rows = {x['model']: x for x in results['models']}
     winner = results['selected_by_train_cv']
-    reg = json.loads((root / 'outputs/regression_results.json').read_text(encoding='utf-8'))
-    reg_rows = {x['model']: x for x in reg['models']}
-    reg_best = reg_rows[reg['selected_by_train_cv']]
-
     def text(value, style='BodyTR'):
         story.append(Paragraph(value, styles[style]))
 
@@ -100,27 +95,25 @@ def build_report(root, results=None):
     if student:
         text(escape(student), 'SubTR')
     story.append(Spacer(1, 14))
-    text('Fiyat tahmini:<br/>sınıflandırma ve regresyon', 'CoverTR')
-    text('Problem 1: telefon fiyat sınıfı | Problem 2: konut fiyatı', 'SubTR')
-    text('Bu projede iki problem seçtim. İlkinde telefonun fiyat sınıfını, ikincisinde konut fiyatını '
-         'tahmin ediyorum. İkisinde de aynı sırayla ilerledim: ön işleme, üç model eğitme, karşılaştırma '
-         've modelin neye baktığını inceleme.')
+    text('Telefon fiyat sınıfı tahmini', 'CoverTR')
+    text('Problem türü: sınıflandırma (tablo verisi)', 'SubTR')
+    text('Telefonun donanım özelliklerinden fiyat grubunu tahmin ediyorum. Veriyi ön işledim, üç farklı '
+         'model eğittim, sonuçlarını karşılaştırdım ve modellerin hangi özelliklere baktığını SHAP ve '
+         'Permutation Importance ile inceledim.')
     table([
-        ['', 'Problem 1: Sınıflandırma', 'Problem 2: Regresyon'],
-        ['Veri', 'Kaggle Mobile Price; 2.000 telefon', 'Kaggle California Housing; 20.640 bölge'],
-        ['Hedef', '4 fiyat grubu', 'Medyan konut fiyatı (dolar)'],
-        ['Bölme', '1.600 eğitim + 400 test', f"{reg['train_rows']} eğitim + {reg['test_rows']} test"],
-        ['Modeller', 'Lojistik, LightGBM, MLP', 'Ridge, Random Forest, MLP'],
-        ['Seçim ölçütü', '5 katlı CV; macro F1', '5 katlı CV; RMSE'],
-        ['Seçilen model', MODEL_NAMES[winner], REG_NAMES[reg['selected_by_train_cv']]],
-    ], [3.4*cm, 7.0*cm, 7.0*cm])
+        ['', 'Özet'],
+        ['Veri', 'Kaggle Mobile Price Classification; 2.000 etiketli telefon'],
+        ['Hedef', '4 fiyat grubu (price_range)'],
+        ['Bölme', '1.600 eğitim + 400 test, sınıf oranları korunarak, random_state=42'],
+        ['Modeller', ', '.join(MODEL_NAMES.values())],
+        ['Seçim ölçütü', 'Eğitim verisinde 5 katlı çapraz doğrulama, macro F1'],
+        ['Seçilen model', MODEL_NAMES[winner]],
+    ], [3.4*cm, 14.0*cm])
     row = model_rows[winner]
-    text(f"<b>Kısaca sonuç:</b> Telefon probleminde çapraz doğrulamaya göre {MODEL_NAMES[winner]} modelini "
-         f"seçtim; testte %{row['accuracy']*100:.2f} doğruluk ve {row['f1_macro']:.4f} macro F1 verdi. "
-         f"Konut probleminde {REG_NAMES[reg['selected_by_train_cv']]} seçildi; testte RMSE={reg_best['rmse']:,.0f} dolar, "
-         f"R²={reg_best['r2']:.3f}.")
+    text(f"<b>Kısaca sonuç:</b> {MODEL_NAMES[winner]} test verisinde %{row['accuracy']*100:.2f} doğruluk "
+         f"ve {row['f1_macro']:.4f} macro F1 verdi.")
 
-    page('1 | Problem 1: veri kaynağı ve denetimi')
+    page('1 | Veri seti özeti')
     text('Veriyi Kaggle’dan aldım. train.csv ve test.csv dosyalarının kaynaktakiyle aynı olduğu '
          'SHA-256 özetleriyle kontrol edildi (data/source_verification.json).')
     table([
@@ -167,12 +160,12 @@ def build_report(root, results=None):
     page('3 | Modeller, metrikler ve sonuçlar')
     text('<b>Lojistik Regresyon:</b> Her sınıf için s_k=w_k·x+b_k skoru hesaplıyor, softmax ile '
          'p_k=exp(s_k)/Σ_j exp(s_j) olasılığına çeviriyor ve en yüksek olasılıklı sınıfı seçiyor. '
-         'C büyüdükçe ceza azalıyor. C için 0.1, 1 ve 10 denedim.')
+         'C büyüdükçe ceza azalıyor. C için 0.1, 1, 10, 100 ve 1000 denedim.')
     text('<b>LightGBM:</b> Ağaçları sırayla ekliyor, her yeni ağaç öncekilerin hatasını azaltmaya çalışıyor. '
-         '200 ağaç ve 0.05 öğrenme oranı kullandım, num_leaves için 7, 15 ve 31 denedim.')
+         '200 ağaç ve 0.05 öğrenme oranı kullandım, num_leaves için 3, 7, 15 ve 31 denedim.')
     text('<b>MLP (yapay sinir ağı):</b> 64 ve 32 nöronlu iki gizli katman. Her nöron girdilerin ağırlıklı '
          'toplamını alıp ReLU uyguluyor, çıkışta softmax dört sınıfın olasılığını veriyor. Ağırlıklar geri '
-         'yayılım ve Adam ile öğreniliyor. alpha (L2 cezası) için 0.001, 0.1 ve 1 denedim.')
+         'yayılım ve Adam ile öğreniliyor. alpha (L2 cezası) için 0.001, 0.1, 1, 3 ve 10 denedim.')
     table([['Model', 'En iyi ayar', 'CV macro F1 (ort. ± std)']] + [
         [r['name'], str(r['best_params']).replace('model__',''),
          f"{r['cv_f1_mean']:.4f} ± {r['cv_f1_std']:.4f}"] for r in results['models']
@@ -193,7 +186,7 @@ def build_report(root, results=None):
          'Log-Loss=-(1/N)Σ log(p_doğru_sınıf); düşük değer daha iyidir.', 'SmallTR')
     text('PR-AUC, her sınıfın precision-recall eğrisinin altındaki alanın (trapez) ortalaması. '
          'Average Precision biraz farklı hesaplandığı için ayrı yazdım. CV’deki ± değeri beş kat '
-         'arasındaki standart sapma. Test sonuçlarını gördükten sonra model seçimini değiştirmedim.', 'SmallTR')
+         'arasındaki standart sapma. Model ve ayar seçiminde test verisini kullanmadım.', 'SmallTR')
 
     page('4 | Hata matrisi ve sınıf bazlı başarı')
     imgs = []
@@ -255,7 +248,7 @@ def build_report(root, results=None):
     text('Bu grafikler modelin davranışını anlatıyor, sebep-sonuç kanıtlamıyor. Bir özelliğin önemli '
          'çıkması, onu değiştirince fiyatın da aynı şekilde değişeceği anlamına gelmez.', 'SmallTR')
 
-    page('10 | Problem 1: hata analizi ve sınırlar')
+    page('10 | Hata analizi ve sınırlar')
     for key in MODEL_NAMES:
         prediction = pd.read_csv(tables / f'holdout_predictions_{key}.csv')
         errors = prediction.loc[~prediction.correct]
@@ -270,70 +263,15 @@ def build_report(root, results=None):
         else:
             text(f'<b>{MODEL_NAMES[key]}:</b> 400 örneğin tamamı doğru sınıflandırıldı.')
     text('Sonuç ve sınırlar', 'SubTR')
-    text(f"CV macro F1 sonucuna göre <b>{MODEL_NAMES[winner]}</b> modelini seçtim. Basit model karmaşık "
-         'olanlardan iyi çıktı; bu veride ilişki büyük ölçüde doğrusal görünüyor. Sonuçlar tek bir '
-         'eğitim/test ayrımına ait ve güncel telefon piyasası için aynı başarıyı garanti etmez. Gerçek TL '
-         'fiyatı tahmini bu projede yok.')
-    page('11 | Problem 2: konut fiyatı verisi ve ön işleme')
-    text(f"Bu problemde Kaliforniya’daki {reg['rows']} bölgenin konum, konut yaşı, oda, nüfus, hane ve gelir "
-         'bilgisinden medyan konut fiyatını (dolar) tahmin ediyorum. Veri 1990 sayımından, bugünkü fiyatları '
-         'göstermiyor.')
-    image('reg_overview.png', max_height=6.0*cm)
-    table([
-        ['Adım', 'Ne yapıldı, neden'],
-        ['Ayırma', '%80 eğitim, %20 test (random_state=42). Kuralların hepsi eğitimden öğreniliyor.'],
-        ['Eksik veri', f"total_bedrooms sütununda {reg['missing_bedrooms']} boş hücre var, medyanla doldurdum."],
-        ['Oran değişkenleri', 'Toplam oda, yatak odası ve nüfus birbirine çok bağlıydı; hane ve oda başına orana çevirdim.'],
-        ['Logaritma', 'Çarpık sütunlara log(1+x), fiyata log uyguladım. Tahmin dolara geri çevriliyor.'],
-        ['Aykırı değer', 'Sayısal sütunları 3×IQR sınırında kırptım, satır silmedim.'],
-        ['Ölçekleme', 'RobustScaler kullandım (medyanı çıkarıp IQR’ye bölüyor), uç değerlerden az etkileniyor.'],
-        ['Kodlama', 'ocean_proximity metin olduğu için One-Hot ile 0/1 sütunlara çevirdim.'],
-    ], [3.6*cm, 13.8*cm])
-
-    page('12 | Problem 2: VIF, modeller ve sonuçlar')
-    text('VIF_j = 1/(1-R²_j). Bir sütun diğer sütunlardan ne kadar iyi tahmin edilebiliyorsa VIF o kadar '
-         'büyük oluyor. 10’un üstü genelde yüksek kabul ediliyor.')
-    features = sorted(set(reg['vif_before']) | set(reg['vif_after']))
-    table([['Sütun', 'VIF (ham)', 'VIF (oranlardan sonra)']] + [
-        [name, reg['vif_before'].get(name, '-'), reg['vif_after'].get(name, '-')] for name in features
-    ], [8.0*cm, 4.0*cm, 5.4*cm], font_size=7)
-    text('Enlem ve boylam birbirine bağlı kalıyor ama ikisi birlikte konumu verdiği için çıkarmadım. '
-         'Ridge’in cezası bu durumdan çok etkilenmiyor.', 'SmallTR')
-    text('<b>Ridge:</b> büyük ağırlıklara ceza veren doğrusal regresyon. <b>Random Forest:</b> farklı '
-         'örneklerle eğitilen 100 karar ağacının ortalaması. <b>MLP:</b> 64 ve 32 nöronlu sinir ağı.')
-    table([['Test metriği'] + list(REG_NAMES.values())] + [
-        [label] + [fmt.format(reg_rows[name][key]) for name in REG_NAMES]
-        for label, key, fmt in [
-            ('CV RMSE (eğitim)', 'cv_rmse', '{:,.0f}'), ('RMSE (dolar)', 'rmse', '{:,.0f}'),
-            ('MAE (dolar)', 'mae', '{:,.0f}'), ('MAPE (%)', 'mape', '{:.1f}'),
-            ('R²', 'r2', '{:.3f}'), ('Düzeltilmiş R²', 'adjusted_r2', '{:.3f}')]
-    ], [5.4*cm, 4.0*cm, 4.0*cm, 4.0*cm])
-
-    page('13 | Problem 2: hata analizi')
-    image('reg_actual_vs_predicted.png', max_height=7.0*cm)
-    text('Kesikli çizgi kusursuz tahmin. Noktalar çizgiye ne kadar yakınsa hata o kadar az.')
-    table([['Gerçek fiyat dilimi', 'Ortalama mutlak hata (dolar)']] + [
-        [band, f'{value:,.0f}'] for band, value in reg['band_mae'].items()
-    ], [8.7*cm, 8.7*cm])
-    text(f"Pahalı bölgelerde hata belirgin büyüyor. Veride fiyat 500.001 dolarda kesilmiş "
-         f"({reg['capped_rows']} bölge), bu bölgelerin gerçek değeri bilinmediği için model iyi öğrenemiyor. "
-         'Ayrıca veriyi rastgele böldüğüm için komşu bölgeler hem eğitimde hem testte var; hiç görülmemiş '
-         'bir yerde sonuç daha kötü olabilir.')
-
-    page('14 | Problem 2: SHAP özet grafikleri')
-    for key in REG_NAMES:
-        image(f'reg_shap_summary_{key}.png', max_height=7.0*cm)
-    text('Her nokta bir test bölgesi (200 örnek). Sağdaki noktalar tahmini yükseltiyor. Kırmızı özelliğin '
-         'yüksek, mavi düşük olduğunu gösteriyor. Değerler log-fiyat cinsinden.', 'SmallTR')
-
-    page('15 | Problem 2: Permutation Importance')
-    for key in REG_NAMES:
-        image(f'reg_permutation_{key}.png', max_height=6.3*cm)
-    top = reg['top_permutation'][reg['selected_by_train_cv']]
-    text(f"Bir sütunu karıştırınca RMSE ne kadar artıyorsa o sütun o kadar önemli. Seçtiğim modelde ilk "
-         f"üç sütun: <b>{', '.join(top)}</b>. Bu da sebep-sonuç kanıtı değil.")
-
-    page('16 | Tekrar üretim ve kaynaklar')
+    correct = ', '.join(f"{r['name']} {round(r['accuracy'] * 400)}" for r in results['models'])
+    text(f'Testteki 400 telefonda doğru tahmin sayıları: {correct}.')
+    scores = ', '.join(f"{r['name']} {r['cv_f1_mean']:.4f}" for r in results['models'])
+    text(f"CV macro F1 sonucuna göre <b>{MODEL_NAMES[winner]}</b> modelini seçtim. CV skorları: {scores}. "
+         'Lojistik Regresyon ile MLP arasındaki fark katlar arasındaki standart sapmadan küçük, yani ikisi '
+         'pratikte eşit. Bu, verideki ilişkinin büyük ölçüde doğrusal olduğunu düşündürüyor. Sonuçlar tek '
+         'bir eğitim/test ayrımına ait ve güncel telefon piyasası için aynı başarıyı garanti etmez. Gerçek '
+         'TL fiyatı tahmini bu projede yok.')
+    page('11 | Tekrar üretim ve kaynaklar')
     text('Tekrar üretim', 'SubTR')
     text('Python 3.12 ile requirements.txt kurulduktan sonra <b>python run.py</b> her şeyi baştan üretiyor. '
          'Sürümlerin tam listesi requirements-lock.txt içinde. Sonuçlar tekrar aynı çıksın diye '
@@ -347,7 +285,6 @@ def build_report(root, results=None):
         ('[2] scikit-learn: metrikler', 'https://scikit-learn.org/stable/modules/model_evaluation.html'),
         ('[3] LightGBM: LGBMClassifier', 'https://lightgbm.readthedocs.io/en/stable/pythonapi/lightgbm.LGBMClassifier.html'),
         ('[4] SHAP: TreeExplainer', 'https://shap.readthedocs.io/en/latest/generated/shap.TreeExplainer.html'),
-        ('[5] Veri: California Housing Prices, Kaggle', 'https://www.kaggle.com/datasets/camnugent/california-housing-prices'),
     ]:
         text(f'{label}: <link href="{url}" color="#245f91">{url}</link>', 'SmallTR')
     text('Telefon verisinin lisansı Kaggle’da “Unknown” görünüyor.', 'SmallTR')
@@ -357,14 +294,14 @@ def build_report(root, results=None):
     doc = SimpleDocTemplate(str(destination), pagesize=(21*cm, 29.7*cm),
                             rightMargin=1.8*cm, leftMargin=1.8*cm,
                             topMargin=1.65*cm, bottomMargin=1.65*cm,
-                            title='Fiyat Tahmini: Sınıflandırma ve Regresyon',
+                            title='Telefon Fiyat Sınıfı Tahmini',
                             author=AD_SOYAD or 'Yapay Zeka Dersi Projesi')
 
     def footer(canvas, document):
         canvas.saveState()
         canvas.setFont('Project', 7)
         canvas.setFillColor(INK)
-        canvas.drawString(1.8*cm, 1.0*cm, 'Yapay zeka dersi projesi | Sınıflandırma ve regresyon')
+        canvas.drawString(1.8*cm, 1.0*cm, 'Yapay zeka dersi projesi | Telefon fiyat sınıflandırması')
         canvas.drawRightString(19.2*cm, 1.0*cm, str(document.page))
         canvas.restoreState()
 

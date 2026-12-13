@@ -8,32 +8,41 @@ import joblib
 import pandas as pd
 
 from src.preprocessing import FEATURES
-from src.project import ROOT
+from src.project import MODEL_NAMES, ROOT
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--input', type=Path, default=ROOT / 'data/test.csv')
-    parser.add_argument('--output', type=Path, default=ROOT / 'outputs/tables/yeni_tahminler.csv')
-    parser.add_argument('--model', choices=['logistic', 'lightgbm', 'mlp'])
-    args = parser.parse_args()
-    selected = args.model or json.loads((ROOT / 'outputs/results.json').read_text(
+def predict_file(input_path, output_path, model=None, root=ROOT):
+    selected = model or json.loads((root / 'outputs/results.json').read_text(
         encoding='utf-8'))['selected_by_train_cv']
-    data = pd.read_csv(args.input)
+    input_path, output_path = Path(input_path), Path(output_path)
+    if input_path.resolve() == output_path.resolve():
+        raise ValueError('Girdi dosyasının üzerine yazılamaz.')
+    data = pd.read_csv(input_path)
     missing = set(FEATURES) - set(data.columns)
     if missing:
-        parser.error(f'Eksik özellik sütunları: {sorted(missing)}')
-    if args.input.resolve() == args.output.resolve():
-        parser.error('Girdi dosyasının üzerine yazılamaz.')
-    pipeline = joblib.load(ROOT / f'outputs/models/{selected}.joblib')
+        raise ValueError(f'Eksik özellik sütunları: {sorted(missing)}')
+    pipeline = joblib.load(root / f'outputs/models/{selected}.joblib')
     probability = pipeline.predict_proba(data[FEATURES])
     output = pd.DataFrame({'price_range': probability.argmax(axis=1)})
     if 'id' in data:
         output.insert(0, 'id', data.id)
     for k in range(4):
         output[f'probability_{k}'] = probability[:, k]
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    output.to_csv(args.output, index=False)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output.to_csv(output_path, index=False)
+    return output
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--input', type=Path, default=ROOT / 'data/test.csv')
+    parser.add_argument('--output', type=Path, default=ROOT / 'outputs/tables/yeni_tahminler.csv')
+    parser.add_argument('--model', choices=list(MODEL_NAMES))
+    args = parser.parse_args()
+    try:
+        output = predict_file(args.input, args.output, args.model)
+    except ValueError as error:
+        parser.error(str(error))
     print(f'{len(output)} tahmin kaydedildi: {args.output}')
 
 
